@@ -1,29 +1,54 @@
 # Development log
 
-Reconstructed from the sketches in `archive/`. Dates are when each stage's files were last saved.
+Dates are when each stage's sketches were last saved (2026).
 
-| Stage | Dates (2026) | What was built | What it showed |
-|-------|--------------|----------------|----------------|
-| 1. Single-chip simulation | May 30 | All three roles on one ESP32 (`bb84_simulation`) | Protocol logic is correct: ~0% QBER without Eve, ~25% with full intercept-resend over 2,000 qubits |
-| 2. Wired UART | May 30–31 | Ping/echo link test; 2-board BB84 over crossed UART wires; Eve as a wired man-in-the-middle with a passthrough/intercept button; typed and phone-web-form messages encrypted with the sifted key, with a checksum showing tampering; 256-qubit CSV logger + `analyze_log.py` | The three-node architecture works end-to-end; Eve's attack scrambles the decrypted message; QBER can be logged and analysed |
-| 3. Optical link | Jun 1–8 | LED and then KY-008 laser driven by UART TX, phototransistor receiver, OLED readout | Data crosses free space with no wire or shared ground between boards; 600 baud is reliable |
-| 4. Two-board laser BB84 | Jun 8 | Qubits over the laser, ESP-NOW broadcast back-channel for bases and sifting, OLED SECURE/EAVESDROP verdict; Eve simulated inside Alice | Full protocol runs with the quantum and classical channels physically separated |
-| 5. Three-board laser relay | Jun 10 – Jul 3 | Eve becomes a physical relay in the beam with variable interception fraction f; split-edge pin layout; rotated OLED; longer timeouts for the relay's added transit time | Current system (`firmware/`) |
+## 1. One-board simulation (May 30)
 
-## Photos
+`archive/01_single_chip_simulation`. All three roles run on one ESP32 to check the protocol logic before splitting it across boards. Over 2,000 qubits it gave ~0% QBER without Eve and ~25% with full intercept-resend, which is what BB84 predicts.
 
-| | |
-|---|---|
-| ![Wired UART link test](images/01_wired_uart_link_test.jpg) | ![LED optical link](images/04_led_optical_link.jpg) |
-| **Stage 2:** two boards on the crossed TX/RX/GND UART link test. | **Stage 3:** first free-space link, with an LED transmitter (left board) and a phototransistor receiver (right board). |
-| ![Wired three-board, secure](images/02_wired_three_board_secure.jpg) | ![Wired three-board, eavesdropper](images/03_wired_three_board_eavesdropper.jpg) |
-| **Stage 2:** three-board wired BB84 with Eve in passthrough. The green LED means QBER is under the threshold. | **Stage 2:** same setup with Eve intercepting. The red LED means QBER is over the 11% threshold and the eavesdropper is detected. |
-| ![Laser link with serial output](images/05_laser_link_serial_output.jpg) | ![Two-board laser BB84](images/06_two_board_laser_bb84.jpg) |
-| **Stage 3:** laser link at 600 baud, with the OLED receiver on the right and the sender's serial log on screen. | **Stage 4:** two-board BB84 over the laser, with Alice at the top and Bob at the bottom. |
+## 2. Wired UART (May 30-31)
 
-## Debugging notes
+`archive/02_wired_uart`. First a ping/echo test to check the UART link between two boards (crossed TX/RX plus a shared ground). Then 2-board BB84 over the wires, then a third board as Eve in the middle with a button to switch between passthrough and intercept. I added a demo where Alice encrypts a typed message (and later one sent from a phone web page) with the sifted key, so when Eve intercepts, Bob's decrypted text comes out scrambled and the checksum fails. I also wrote a 256-qubit CSV logger and `analyze_log.py` to plot QBER.
 
-- **Garbled serial on the laser link:** traced to Alice's laser wired to the wrong pin, then rewired.
-- **Misaligned sifting after dropped bytes:** fixed by having Bob reject any block that isn't exactly N valid symbols.
-- **OLED shorting 3V3 to GND on Eve's breadboard:** fixed by rotating the module 90° and rotating the display in software.
-- **Optical crosstalk on Eve:** receiver and transmitter moved to opposite board edges.
+![Wired UART link test](images/01_wired_uart_link_test.jpg)
+
+Two boards on the UART link test.
+
+![Wired three-board, secure](images/02_wired_three_board_secure.jpg)
+
+Three boards, Eve in passthrough. Green LED = QBER under the threshold.
+
+![Wired three-board, eavesdropper](images/03_wired_three_board_eavesdropper.jpg)
+
+Same setup with Eve intercepting. Red LED = QBER over 11%, eavesdropper detected.
+
+## 3. Optical link (Jun 1-8)
+
+`archive/03_optical_link_tests`. Replaced the wire with light: first an LED, then a KY-008 laser, driven straight from UART TX, with a phototransistor on the receiving board's RX pin. No wire or shared ground between the boards. 600 baud was the fastest rate that came through reliably.
+
+![LED optical link](images/04_led_optical_link.jpg)
+
+First free-space link with an LED (left board) and phototransistor (right board).
+
+![Laser link with serial output](images/05_laser_link_serial_output.jpg)
+
+Laser link at 600 baud. The OLED receiver is on the right and the sender's serial log is on screen.
+
+## 4. Two-board laser BB84 (Jun 8)
+
+`archive/04_two_board_laser`. Full BB84 over the laser, with bases and sifting sent back over ESP-NOW and Bob's OLED showing SECURE or EAVESDROP. Eve was still simulated inside Alice at this point.
+
+![Two-board laser BB84](images/06_two_board_laser_bb84.jpg)
+
+Alice at the top, Bob at the bottom.
+
+## 5. Three-board laser relay (Jun 10 - Jul 3)
+
+`firmware/`. Eve became her own board sitting in the beam, with a button to set the interception fraction f. I moved to a split pin layout (laser on one edge, sensor and controls on the other), rotated Eve's OLED, and lengthened the timeouts since the relay adds transit time.
+
+## Problems I ran into
+
+- Garbled serial on the laser link: Alice's laser was wired to the wrong pin.
+- Sifting got misaligned when bytes were dropped: fixed by having Bob reject any block that isn't exactly N valid symbols.
+- Eve's OLED shorted 3V3 to GND on the breadboard: fixed by turning the module 90 degrees and rotating the display in software.
+- Crosstalk on Eve: moved her receiver and transmitter to opposite edges of the board.
