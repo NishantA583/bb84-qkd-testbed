@@ -70,9 +70,9 @@ Done:
 - LED and laser free-space links at 600 baud
 - ESP-NOW back-channel
 - BB84 over the laser with 2 boards, then 3 boards with a physical Eve
+- Eve at f = 0 (full-fidelity relay) over the laser: QBER ~0% across 100 rounds (October 2026, boards on loose breadboards)
 
 Next:
-- Confirm Eve at f = 0 gives QBER ~0 (everything else depends on this)
 - Build a rigid optical bench
 - Timing and ADC pulse-shape measurements for detecting the relay
 - QBER vs. f sweeps and ROC curves
