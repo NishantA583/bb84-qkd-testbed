@@ -100,7 +100,7 @@ C. H. Bennett and G. Brassard, "Quantum cryptography: Public key distribution an
 
 ## Author
 
-Nishant, Yorba Linda High School. Built for science fair (OCSEF / California State Science Fair pathway).
+Nishant, Yorba Linda High School.
 
 ## License
 
