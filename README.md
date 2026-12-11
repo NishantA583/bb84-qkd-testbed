@@ -4,6 +4,8 @@ This is a hardware version of the BB84 quantum key distribution protocol that I 
 
 *Firmware developed May-July 2026; repository created December 2026 to share the project.*
 
+I designed the system, the attack model and the experiment, built and wired the hardware, and tested and debugged it on the bench. I used an AI assistant to write the firmware and analysis code from my specifications, and I can explain and modify all of it.
+
 ## Research question
 
 Can physical-layer signatures (timing latency and ADC pulse shape) detect an optical man-in-the-middle relay when QBER can't, meaning when Eve relays at full fidelity (f = 0) and the error rate stays near zero?
