@@ -8,7 +8,7 @@ The testbed is the platform for my research question:
 
 This models, on a classical channel, the class of attacks where an adversary controls the link without raising the error rate, such as the detector-blinding attacks demonstrated against commercial QKD systems (Lydersen et al., *Nature Photonics* 4, 686, 2010).
 
-![architecture](docs/architecture.svg)
+*Firmware developed May–July 2026; repository created December 2026 to share the project.*
 
 ## Build photos
 
